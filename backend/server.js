@@ -14,13 +14,14 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
 // Handle Vercel API prefix
 app.use((req, res, next) => {
     if (req.url.startsWith("/api/")) {
         req.url = req.url.slice(4);
     }
     next();
-}); 
+});
 
 // =================================
 // BASIC TEST ROUTES
@@ -33,6 +34,12 @@ app.get("/", (req, res) => {
 app.get("/test-db", (req, res) => {
     db.query("SELECT DATABASE() AS database_name", (err, results) => {
         if (err) {
+            // Log safe database error details
+            console.error("Database connection error:", {
+                code: err.code,
+                message: err.message
+            });
+
             return res.status(500).json({
                 success: false,
                 message: "Database connection failed"
@@ -79,7 +86,10 @@ app.post("/contact", (req, res) => {
         (err) => {
 
             if (err) {
-                console.error(err);
+                console.error("Contact form database error:", {
+                    code: err.code,
+                    message: err.message
+                });
 
                 return res.status(500).json({
                     success: false,
@@ -241,7 +251,10 @@ app.get("/admin/messages", adminAuth, (req, res) => {
     db.query(sql, (err, results) => {
 
         if (err) {
-            console.error(err);
+            console.error("Admin messages database error:", {
+                code: err.code,
+                message: err.message
+            });
 
             return res.status(500).json({
                 success: false,
@@ -257,7 +270,7 @@ app.get("/admin/messages", adminAuth, (req, res) => {
 });
 
 // =================================
-// START SERVER
+// EXPORT SERVER
 // =================================
 
 module.exports = app; 
