@@ -5,57 +5,65 @@
 const contactForm = document.getElementById("contactForm");
 const formMessage = document.getElementById("formMessage");
 
-contactForm.addEventListener("submit", async function(event) {
+if (contactForm && formMessage) {
 
-    event.preventDefault();
+    contactForm.addEventListener("submit", async function(event) {
 
-    const name = document.getElementById("name").value.trim();
-    const email = document.getElementById("email").value.trim();
-    const message = document.getElementById("message").value.trim();
+        event.preventDefault();
 
-    if (!name || !email || !message) {
-        formMessage.textContent = "Please fill all fields.";
-        return;
-    }
+        const name = document.getElementById("name").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const message = document.getElementById("message").value.trim();
 
-    formMessage.textContent = "Sending message...";
+        if (!name || !email || !message) {
+            formMessage.textContent = "Please fill all fields.";
+            return;
+        }
 
-    try {
+        formMessage.textContent = "Sending message...";
 
-        const response = await fetch("http://localhost:5001/contact", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                name: name,
-                email: email,
-                message: message
-            })
-        });
+        try {
 
-        const result = await response.json();
+            const response = await fetch("/api/contact", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    name: name,
+                    email: email,
+                    message: message
+                })
+            });
 
-        if (response.ok && result.success) {
+            const result = await response.json();
 
-            formMessage.textContent = "Thank you, " + name + "! Message sent successfully.";
+            if (response.ok && result.success) {
 
-            contactForm.reset();
+                formMessage.textContent =
+                    "Thank you, " + name + "! Message sent successfully.";
 
-        } else {
+                contactForm.reset();
 
-            formMessage.textContent = result.message || "Unable to send message.";
+            } else {
+
+                formMessage.textContent =
+                    result.message || "Unable to send message.";
+
+            }
+
+        } catch (error) {
+
+            console.error("Contact form error:", error);
+
+            formMessage.textContent =
+                "Server connection failed. Please try again.";
 
         }
 
-    } catch (error) {
+    });
 
-        console.error("Error:", error);
-        formMessage.textContent = "Server connection failed. Please try again.";
-
-    }
-
-});
+}
 
 
 // =================================
